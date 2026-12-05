@@ -1,0 +1,16 @@
+{
+ "stairs15": {
+  "fall_rate": 0.08333333333333333,
+  "vx_err": 0.109,
+  "vy_err": 0.046,
+  "wz_err": 0.171,
+  "vx_mean": 0.322,
+  "vy_mean": 0.002,
+  "wz_mean": -0.001,
+  "dist": 7.242,
+  "climb": 0.906,
+  "yaw_drift_deg": -0.303,
+  "lateral_dev_m": 0.244,
+  "forward_m": 7.173
+ }
+}

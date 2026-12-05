@@ -1,0 +1,16 @@
+{
+ "payload5_stairs15": {
+  "fall_rate": 0.08333333333333333,
+  "vx_err": 0.079,
+  "vy_err": 0.063,
+  "wz_err": 0.261,
+  "vx_mean": 0.349,
+  "vy_mean": 0.005,
+  "wz_mean": 0.004,
+  "dist": 7.797,
+  "climb": 0.908,
+  "yaw_drift_deg": 5.204,
+  "lateral_dev_m": 0.445,
+  "forward_m": 7.658
+ }
+}

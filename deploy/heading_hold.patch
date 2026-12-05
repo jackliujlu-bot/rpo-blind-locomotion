@@ -1,0 +1,56 @@
+diff -ruN a/src/inference_node.hpp b/src/inference_node.hpp
+--- a/src/inference_node.hpp	2026-12-04 20:48:57.722651276 -0500
++++ b/src/inference_node.hpp	2026-12-04 20:48:57.730651551 -0500
+@@ -260,6 +260,12 @@
+     std::mutex act_mutex_, perception_mutex_, interrupt_mutex_, cmd_mutex_, mode_mutex_, control_mutex_, lb_switch_mutex_;
+     std::vector<float> act_, last_act_, cmd_vel_, interrupt_action_, perception_obs_buffer_;
+     std::vector<float> joint_pos_buffer_, joint_vel_buffer_, joint_torques_buffer_, quat_buffer_, ang_vel_buffer_;
++    // heading hold for the blind walking policy (see get_cmd_vel_obs)
++    bool heading_hold_enabled_ = true;
++    bool heading_hold_active_ = false;
++    float yaw_ref_ = 0.f;
++    float heading_hold_kp_ = 1.0f;      // rad/s per rad of heading error (same as sim2sim "hold_*" tests)
++    float heading_hold_max_wz_ = 0.5f;  // rad/s
+     sensor_msgs::msg::JointState joint_state_msg_, action_msg_;
+ 
+     void subs_joy_callback(const std::shared_ptr<sensor_msgs::msg::Joy> msg);
+diff -ruN a/src/obs_manager.cpp b/src/obs_manager.cpp
+--- a/src/obs_manager.cpp	2026-12-04 20:48:57.722651276 -0500
++++ b/src/obs_manager.cpp	2026-12-04 20:48:57.730651551 -0500
+@@ -3,7 +3,9 @@
+ 
+ #include "inference_node.hpp"
+ 
++#include <algorithm>
+ #include <charconv>
++#include <cmath>
+ #include <cctype>
+ #include <utility>
+ 
+@@ -212,9 +214,25 @@
+ 
+ void InferenceNode::get_cmd_vel_obs(std::vector<float>& segment) {
+     std::unique_lock<std::mutex> lock(cmd_mutex_);
++    float wz = cmd_vel_[2];
++    // Heading hold (blind policy): while translating with no turn command, close the loop on IMU yaw
++    // so the robot walks straight. quat_buffer_ (w, x, y, z) is refreshed by get_gravity_b_obs, which
++    // comes before cmd_vel in the obs layout.
++    if (heading_hold_enabled_ && quat_buffer_.size() == 4) {
++        const float w = quat_buffer_[0], x = quat_buffer_[1], y = quat_buffer_[2], z = quat_buffer_[3];
++        const float yaw = std::atan2(2.f * (w * z + x * y), 1.f - 2.f * (y * y + z * z));
++        const bool moving = std::abs(cmd_vel_[0]) + std::abs(cmd_vel_[1]) > 0.05f;
++        if (std::abs(wz) < 1e-3f && moving) {
++            if (!heading_hold_active_) { yaw_ref_ = yaw; heading_hold_active_ = true; }
++            const float err = std::remainder(yaw_ref_ - yaw, 2.f * static_cast<float>(M_PI));
++            wz = std::clamp(heading_hold_kp_ * err, -heading_hold_max_wz_, heading_hold_max_wz_);
++        } else {
++            heading_hold_active_ = false;  // turning or stopped: the new heading becomes the reference
++        }
++    }
+     segment[0] = cmd_vel_[0] * obs_scales_lin_vel_;
+     segment[1] = cmd_vel_[1] * obs_scales_lin_vel_;
+-    segment[2] = cmd_vel_[2] * obs_scales_ang_vel_;
++    segment[2] = wz * obs_scales_ang_vel_;
+ }
+ 
+ void InferenceNode::get_dof_pos_obs(std::vector<float>& segment) {

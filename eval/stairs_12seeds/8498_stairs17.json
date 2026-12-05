@@ -1,0 +1,16 @@
+{
+ "stairs17": {
+  "fall_rate": 0.0,
+  "vx_err": 0.117,
+  "vy_err": 0.064,
+  "wz_err": 0.241,
+  "vx_mean": 0.323,
+  "vy_mean": 0.001,
+  "wz_mean": 0.004,
+  "dist": 7.347,
+  "climb": 1.032,
+  "yaw_drift_deg": 4.502,
+  "lateral_dev_m": 0.22,
+  "forward_m": 7.324
+ }
+}

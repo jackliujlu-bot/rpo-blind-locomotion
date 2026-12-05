@@ -1,0 +1,16 @@
+{
+ "kick_stairs15_30Ns": {
+  "fall_rate": 0.08333333333333333,
+  "vx_err": 0.231,
+  "vy_err": 0.15,
+  "wz_err": 0.296,
+  "vx_mean": 0.342,
+  "vy_mean": -0.013,
+  "wz_mean": -0.011,
+  "dist": 7.111,
+  "climb": 0.71,
+  "yaw_drift_deg": -10.541,
+  "lateral_dev_m": -0.71,
+  "forward_m": 6.432
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "lat20_stairs15": {
+  "fall_rate": 0.16666666666666666,
+  "vx_err": 0.122,
+  "vy_err": 0.086,
+  "wz_err": 0.273,
+  "vx_mean": 0.385,
+  "vy_mean": -0.008,
+  "wz_mean": 0.012,
+  "dist": 7.657,
+  "climb": 0.803,
+  "yaw_drift_deg": 14.254,
+  "lateral_dev_m": 0.89,
+  "forward_m": 7.582
+ }
+}
